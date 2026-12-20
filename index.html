@@ -344,7 +344,37 @@ html{background:radial-gradient(ellipse at 50% 30%,var(--wall-2),var(--wall) 75%
 .kulo-msg .km-addr{font-family:var(--serif);font-style:italic;font-weight:400;font-size:12.5px;line-height:1.22;color:#4a2a14;margin:1px 0 0;-webkit-text-stroke:0;text-wrap:balance}
 .kulo-msg .km-close{font-family:var(--script);color:var(--sindoor);font-size:16px;line-height:1.1;margin:7px 0 0}
 .kulo-msg .km-sign{font-family:var(--script);color:#6f1620;font-size:22px;line-height:1.05;margin:0}
-.kulo-row{position:relative;width:max-content;max-width:100%;margin:26px auto 0;z-index:2}.kulo-row .seal{margin:0 auto;position:relative;top:-8px}.couple-photo{position:absolute;left:calc(100% + 22px);top:50%;transform:translateY(-50%);width:125px;height:auto;display:block;border-radius:3px;box-shadow:0 4px 12px rgba(80,40,10,.35)}.map-qr{position:absolute;left:calc(100% + 60px);top:50%;transform:translateY(-50%);width:200px;display:flex;flex-direction:column;align-items:center}.map-qr .qr-img{width:200px;height:200px;display:block;image-rendering:pixelated;border-radius:4px;box-shadow:0 3px 10px rgba(80,40,10,.3)}.map-qr .map-pin{width:38px;height:auto;display:block;margin-bottom:6px;animation:pinJump 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}@keyframes pinJump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}45%{transform:translateY(0)}52%{transform:translateY(-3px)}}@media print{.map-qr .map-pin{animation:none}}</style>
+.kulo-row{position:relative;width:max-content;max-width:100%;margin:26px auto 0;z-index:2}.kulo-row .seal{margin:0 auto;position:relative;top:-8px}.couple-photo{position:absolute;left:calc(100% + 22px);top:50%;transform:translateY(-50%);width:125px;height:auto;display:block;border-radius:3px;box-shadow:0 4px 12px rgba(80,40,10,.35)}.map-qr{position:absolute;left:calc(100% + 60px);top:50%;transform:translateY(-50%);width:200px;display:flex;flex-direction:column;align-items:center}.map-qr .qr-img{width:200px;height:200px;display:block;image-rendering:pixelated;border-radius:4px;box-shadow:0 3px 10px rgba(80,40,10,.3)}.map-qr .map-pin{width:38px;height:auto;display:block;margin-bottom:6px;animation:pinJump 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}@keyframes pinJump{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}45%{transform:translateY(0)}52%{transform:translateY(-3px)}}@media print{.map-qr .map-pin{animation:none}}
+/* ================= RESPONSIVE LAYER (mobile + tablet) =================
+   Added for phone/tablet support. Laptop/desktop (>=1000px) is unchanged.
+   Nothing above this block was edited. */
+html,body{overflow-x:clip}
+/* Tablet & small laptop: bottom row (message | kulo | QR) is scaled to fit inside the frame (factor set by script below) */
+@media screen and (min-width:600px) and (max-width:999.98px){
+  .kulo-row{zoom:var(--rz,1)}
+}
+/* Phones: stack the bottom row, readable sizes, slimmer frame */
+@media screen and (max-width:599.98px){
+  .scroll{min-height:100svh}
+  .paper{min-height:calc(100svh - 88px);padding-left:20px;padding-right:20px}
+  .frame{inset:10px}
+  .corner{width:38px;height:38px}
+  .fam-t{font-size:1.95cqw;letter-spacing:0}
+  .kulo-row{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:20px}
+  .kulo-row .kulo-msg{position:relative;right:auto;top:auto;transform:none;width:100%;max-width:300px;order:1}
+  .kulo-row .seal{order:2;top:0;width:min(190px,62vw);margin:0 auto}
+  .kulo-row .map-qr{position:relative;left:auto;top:auto;transform:none;width:auto;order:3}
+  .map-qr .qr-img{width:160px;height:160px}
+  .kulo-msg .km-script{font-size:22px}
+  .kulo-msg .km-sub{font-size:15px}
+  .kulo-msg .km-row{font-size:16px}
+  .paper .kulo-msg .km-addr{font-size:15px}
+  .kulo-msg .km-close{font-size:18px}
+  .kulo-msg .km-sign{font-size:24px}
+  .bar{font-size:12px;gap:6px;padding:6px 10px;bottom:8px}
+  .bar button{padding:5px 12px}
+}
+</style>
 <!-- Visual in this file was generated with Microsoft Copilot. --></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -594,6 +624,24 @@ html{background:radial-gradient(ellipse at 50% 30%,var(--wall-2),var(--wall) 75%
   window.addEventListener('load',fit);window.addEventListener('resize',fit);window.addEventListener('beforeprint',fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   fit();
+})();
+</script>
+<script>
+/* RESPONSIVE LAYER: on tablets/small laptops (600-999px) shrink the bottom row so the message and QR stay inside the frame. */
+(function(){
+  const row=document.querySelector('.kulo-row'),frame=document.querySelector('.frame');if(!row||!frame)return;
+  const mq=window.matchMedia('(min-width:600px) and (max-width:999.98px)');
+  function fitRow(){
+    row.style.setProperty('--rz','1');
+    if(!mq.matches)return;
+    const f=frame.getBoundingClientRect(),c=f.left+f.width/2,half=f.width/2-14;
+    let ext=0;
+    for(const el of [row,...row.children]){const b=el.getBoundingClientRect();ext=Math.max(ext,c-b.left,b.right-c);}
+    if(ext>half)row.style.setProperty('--rz',(half/ext).toFixed(4));
+  }
+  window.addEventListener('load',fitRow);window.addEventListener('resize',fitRow);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitRow);
+  fitRow();
 })();
 </script>
 </body>
