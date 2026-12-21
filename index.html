@@ -401,6 +401,38 @@ html,body{overflow-x:clip}
   30%{transform:translate(var(--sx),30vh) rotate(calc(var(--rot)*.3))}60%{transform:translate(calc(var(--sx)*-.6),62vh) rotate(calc(var(--rot)*.6))}
   88%{opacity:.95}100%{opacity:0;transform:translate(var(--sx),108vh) rotate(var(--rot))}}
 @media print{.shiuli-rain{display:none}}
+
+/* ================= FRIENDLY ACTION BAR (Unroll + Sound) ================= */
+@media screen{
+  .bar{gap:12px;padding:10px 14px;border-radius:999px;background:rgba(32,21,13,.92);
+    border:1px solid rgba(231,200,125,.65);box-shadow:0 8px 26px rgba(0,0,0,.35),0 0 0 3px rgba(185,142,69,.18);
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;max-width:96vw}
+  .bar .bar-hint{display:none}
+  .bar button.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:52px;min-width:150px;padding:0 24px;border-radius:999px;font-size:18px;font-weight:700;letter-spacing:.2px;
+    line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    transition:transform .15s ease,box-shadow .2s ease,filter .2s ease}
+  .bar button.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .bar button.btn:active{transform:scale(.96)}
+  .bar button.btn:focus-visible{outline:3px solid #fff0c4;outline-offset:3px}
+  .bar button.btn-primary{color:#ffe9b0;background:linear-gradient(#b81d36,#7e0f1e);border:1px solid #f0cf86;
+    box-shadow:0 3px 10px rgba(126,15,30,.55),inset 0 1px 0 rgba(255,255,255,.28);text-shadow:0 1px 1px rgba(0,0,0,.4)}
+  .bar button.btn-primary::before{content:"\1F4DC";font-size:20px}
+  .bar button.btn-primary[aria-disabled="true"]{opacity:.6;pointer-events:none}
+  body:not(.opened) .bar button.btn-primary{animation:btn-pulse 2s ease-in-out infinite}
+  .bar button.btn-sound{color:#2a1a0d;background:linear-gradient(#f2d891,#c79a4c);border:1px solid #7a5726;
+    box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)}
+  .bar button.btn-sound[aria-pressed="true"]{background:linear-gradient(#e9e2d2,#bdb39c);color:#4a3a28}
+}
+@keyframes btn-pulse{0%,100%{box-shadow:0 3px 10px rgba(126,15,30,.55),0 0 0 0 rgba(240,207,134,.7)}
+  50%{box-shadow:0 3px 10px rgba(126,15,30,.55),0 0 0 12px rgba(240,207,134,0)}}
+@media screen and (max-width:599.98px){
+  .bar{left:10px;right:10px;transform:none;width:auto;max-width:none;gap:10px;padding:10px;border-radius:26px}
+  .bar button.btn{flex:1 1 0;min-width:0;min-height:56px;padding:0 10px;font-size:17px}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){body:not(.opened) .bar button.btn-primary{animation:none}}
+@media print{.bar{display:none!important}}
 </style>
 <!-- Visual in this file was generated with Microsoft Copilot. --></head>
 <body>
@@ -487,10 +519,9 @@ html,body{overflow-x:clip}
 </svg>
 
 <div class="bar">
-  <span>Click any text to edit.</span>
-  <button id="unroll-button" type="button" aria-expanded="false" onclick="replay()">Unroll</button>
-  <button id="sound-button" type="button" aria-pressed="false" aria-label="Turn background music off" title="Background music">&#9835; Sound: On</button>
-  <button type="button" onclick="window.print()">Print / Save as PDF</button>
+  <span class="bar-hint">Click any text to edit.</span>
+  <button id="unroll-button" class="btn btn-primary" type="button" aria-expanded="false" onclick="replay()">Unroll</button>
+  <button id="sound-button" class="btn btn-sound" type="button" aria-pressed="false" aria-label="Turn background music off" title="Background music">&#128266; Sound On</button>
 </div>
 
 <main class="scroll" id="scroll" data-ribbon="tied">
@@ -629,6 +660,7 @@ html,body{overflow-x:clip}
   }
   function replay(){
     if(scroll.dataset.ribbon==='releasing')return;
+    document.body.classList.add('opened');
     if(window.bgm)window.bgm.start();
     clip.inert=true;
     unrollButton.setAttribute('aria-expanded','false');
@@ -738,10 +770,10 @@ html,body{overflow-x:clip}
   }
   function paint(){
     const on=wantSound;
-    btn.innerHTML=on?'&#9835; Sound: On':'&#9835; Sound: Off';
+    btn.innerHTML=on?'&#128266; Sound On':'&#128263; Sound Off';
     btn.setAttribute('aria-pressed',String(!on));
     btn.setAttribute('aria-label',on?'Turn background music off':'Turn background music on');
-    btn.style.opacity=on?'1':'.75';
+    
   }
   function play(){ const a=build(); const p=a.play(); if(p&&p.catch)p.catch(()=>{}); }
   window.bgm={
